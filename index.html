@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSZN — Pure Signal · Zero Noise · The verification, consent & evidence engine</title>
+<meta name="description" content="PSZN is a model-free verification, consent, and evidence engine for governed and local AI. Route, score, gate, and prove — nothing executes on trust alone.">
+<meta property="og:title" content="PSZN — Pure Signal, Zero Noise">
+<meta property="og:description" content="The verification, consent & evidence engine for governed and local AI. Model-free scoring that works over the models you can actually run.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#080a0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23080a0f'/><path d='M8 62 L28 62 L34 30 L44 78 L52 50 L60 62 L92 62' fill='none' stroke='%2338e1d6' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  :root{
+    --bg:#080a0f; --bg2:#0b0e15; --panel:#0e131c; --panel2:#121826;
+    --line:rgba(120,180,205,.13); --line2:rgba(120,180,205,.26);
+    --text:#e7eef4; --muted:#8a9aab; --dim:#5c6a7b;
+    --signal:#38e1d6; --signal-deep:#1fb6c6; --signal-glow:rgba(56,225,214,.5);
+    --noise:#ff6f6f; --consent:#f5c451;
+    --radius:13px;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.62;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--signal);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,.mono{font-family:var(--mono)}
+  code{font-size:.86em;background:rgba(56,225,214,.08);border:1px solid rgba(56,225,214,.16);border-radius:5px;padding:1px 6px;color:var(--signal)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 26px}
+  .col{max-width:720px}
+
+  /* signal-noise divider */
+  .hr{height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent);border:0;margin:0}
+
+  /* nav */
+  header.top{position:sticky;top:0;z-index:60;background:rgba(8,10,15,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:var(--mono);font-weight:700;letter-spacing:.04em}
+  .brand .glyph{width:30px;height:30px}
+  .brand .tld{color:var(--dim);font-weight:500}
+  .navlinks{display:flex;gap:24px;font-size:13.5px;font-family:var(--mono);color:var(--muted);letter-spacing:.02em}
+  .navlinks a{color:var(--muted)}
+  .navlinks a:hover{color:var(--signal);text-decoration:none}
+  .navgh{font-family:var(--mono);font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 14px;color:var(--text)}
+  .navgh:hover{border-color:var(--signal);text-decoration:none}
+  @media(max-width:780px){.navlinks{display:none}}
+
+  /* hero */
+  .hero{position:relative;padding:88px 0 76px;overflow:hidden}
+  #wave{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+  .hero .wrap{position:relative;z-index:2}
+  .tagchip{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--signal);border:1px solid rgba(56,225,214,.32);border-radius:999px;padding:7px 15px;background:rgba(56,225,214,.05)}
+  .tagchip .pulse{width:7px;height:7px;border-radius:50%;background:var(--signal);box-shadow:0 0 9px var(--signal-glow)}
+  h1{font-size:clamp(2.4rem,6vw,4.3rem);line-height:1.03;letter-spacing:-.03em;font-weight:800;margin:26px 0 8px}
+  h1 .noise{color:var(--dim);position:relative}
+  h1 .sig{background:linear-gradient(100deg,#7ff5ec,var(--signal-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .expand{font-family:var(--mono);font-size:14px;letter-spacing:.02em;color:var(--muted);margin:18px 0 0}
+  .expand b{color:var(--text);font-weight:600}
+  .lede{font-size:clamp(1.05rem,1.7vw,1.28rem);color:var(--muted);max-width:660px;margin:26px 0 32px}
+  .lede b{color:var(--text);font-weight:600}
+  .heroctas{display:flex;gap:13px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13.5px;font-weight:600;padding:12px 20px;border-radius:9px;border:1px solid var(--line2);transition:.16s}
+  .btn:hover{border-color:var(--signal);transform:translateY(-1px);text-decoration:none}
+  .btn.primary{background:linear-gradient(100deg,var(--signal),var(--signal-deep));color:#04201f;border-color:transparent}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .metastrip{display:flex;gap:26px;flex-wrap:wrap;margin-top:40px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .metastrip b{color:var(--signal);font-weight:600}
+
+  section{padding:76px 0;position:relative}
+  .band{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--signal);font-weight:600}
+  h2{font-size:clamp(1.7rem,3.3vw,2.4rem);letter-spacing:-.02em;font-weight:800;margin:13px 0 16px;text-wrap:balance}
+  h2 .num{font-family:var(--mono);color:var(--dim);font-size:.62em;font-weight:500;margin-right:12px;vertical-align:middle}
+  .sec-lede{color:var(--muted);font-size:1.06rem;max-width:680px;margin-bottom:34px}
+  p.body{color:#c4cfdb;margin-bottom:16px}
+  p.body b{color:var(--text)}
+
+  /* thesis cards */
+  .thesis{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .tcard .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--signal);margin-bottom:10px}
+  .tcard h3{font-size:1.12rem;margin-bottom:8px;letter-spacing:-.01em}
+  .tcard p{font-size:.94rem;color:var(--muted)}
+  .tcard.hero-card{grid-column:1/-1;border-color:rgba(56,225,214,.28);background:linear-gradient(180deg,rgba(56,225,214,.045),var(--panel))}
+  @media(max-width:760px){.thesis{grid-template-columns:1fr}}
+
+  /* pipeline */
+  .pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 26px}
+  .phase{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:20px 17px;position:relative}
+  .phase .pn{font-family:var(--mono);font-size:11px;color:var(--signal);letter-spacing:.08em;margin-bottom:9px}
+  .phase h4{font-size:.98rem;margin-bottom:7px;letter-spacing:-.01em}
+  .phase p{font-size:.8rem;color:var(--muted);line-height:1.5}
+  .phase .tag{position:absolute;top:15px;right:14px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+  @media(max-width:900px){.pipe{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.pipe{grid-template-columns:1fr}}
+
+  .callout{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--signal);border-radius:0 11px 11px 0;padding:20px 24px;margin:24px 0;font-size:.96rem;color:#c4cfdb}
+  .callout b{color:var(--text)}
+  .callout.warn{border-left-color:var(--consent)}
+  .callout.noise{border-left-color:var(--noise)}
+
+  /* forge score formula */
+  .formula{background:#070a10;border:1px solid var(--line2);border-radius:11px;padding:22px 24px;font-family:var(--mono);font-size:13.5px;color:var(--muted);margin:8px 0 20px;overflow-x:auto}
+  .formula .em{color:var(--signal)}
+  .formula .c{color:var(--dim)}
+  .dims{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-family:var(--mono);font-size:12px}
+  .dim{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 14px}
+  .dim .w{color:var(--signal);font-weight:600}
+  .dim .n{color:var(--muted);display:block;margin-top:3px}
+  @media(max-width:680px){.dims{grid-template-columns:1fr 1fr}}
+
+  /* three-C */
+  .ccc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .cc{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;position:relative;overflow:hidden}
+  .cc::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--signal)}
+  .cc.consent::before{background:var(--consent)}
+  .cc.cred::before{background:linear-gradient(90deg,var(--signal),var(--signal-deep))}
+  .cc .cl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+  .cc h3{font-size:1.15rem;margin-bottom:9px}
+  .cc .q{font-size:.9rem;color:var(--signal);font-style:italic;margin-bottom:12px}
+  .cc.consent .q{color:var(--consent)}
+  .cc p{font-size:.9rem;color:var(--muted)}
+  .cc .map{margin-top:14px;font-family:var(--mono);font-size:11.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
+  .cc .map b{color:var(--muted);font-weight:600}
+  @media(max-width:820px){.ccc{grid-template-columns:1fr}}
+
+  /* convergence table */
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);margin:8px 0}
+  table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:640px}
+  th,td{text-align:left;padding:15px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--signal);font-weight:600;background:var(--panel)}
+  tbody tr:last-child td{border-bottom:0}
+  td .lyr{font-family:var(--mono);font-weight:600;color:var(--text)}
+  td .sub{color:var(--dim);font-size:.82rem;font-family:var(--mono)}
+  td.muted{color:var(--muted)}
+
+  /* local models */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+  .yes,.no{border-radius:var(--radius);padding:22px 24px;border:1px solid var(--line)}
+  .yes{background:rgba(56,225,214,.045);border-color:rgba(56,225,214,.22)}
+  .no{background:rgba(255,111,111,.04);border-color:rgba(255,111,111,.18)}
+  .yes h4,.no h4{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+  .yes h4{color:var(--signal)} .no h4{color:var(--noise)}
+  .yes li,.no li{list-style:none;font-size:.92rem;color:var(--muted);padding:6px 0 6px 22px;position:relative}
+  .yes li::before{content:"+";position:absolute;left:0;color:var(--signal);font-weight:700}
+  .no li::before{content:"−";position:absolute;left:0;color:var(--noise);font-weight:700}
+  @media(max-width:760px){.split{grid-template-columns:1fr}}
+
+  /* status ledger */
+  .ledger{display:flex;flex-direction:column;gap:8px}
+  .row{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 20px}
+  .row .rt{font-size:.96rem}
+  .row .rt .rs{display:block;font-size:.8rem;color:var(--dim);margin-top:2px;font-family:var(--mono)}
+  .st{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:999px;white-space:nowrap;font-weight:600}
+  .st.impl{color:var(--signal);background:rgba(56,225,214,.1);border:1px solid rgba(56,225,214,.3)}
+  .st.spec{color:var(--consent);background:rgba(245,196,81,.09);border:1px solid rgba(245,196,81,.28)}
+  .st.plan{color:var(--dim);background:rgba(120,140,160,.06);border:1px solid var(--line2)}
+
+  .note{font-size:.88rem;color:var(--dim);font-family:var(--mono);line-height:1.7}
+  .note b{color:var(--muted)}
+
+  footer{border-top:1px solid var(--line);padding:44px 0 56px;background:var(--bg2)}
+  .foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .foot .fb{font-family:var(--mono);font-size:13px;color:var(--dim);max-width:340px}
+  .foot .fb .fl{color:var(--muted);font-weight:600;letter-spacing:.03em}
+  .footcols{display:flex;gap:52px;flex-wrap:wrap}
+  .footcol h5{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--signal);margin-bottom:12px}
+  .footcol a{display:block;font-size:13.5px;color:var(--muted);margin-bottom:8px}
+  .footcol a:hover{color:var(--signal);text-decoration:none}
+  .creed{margin-top:34px;font-family:var(--mono);font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:22px}
+  .creed b{color:var(--signal)}
+
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}#wave{display:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <svg class="glyph" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0e131c" stroke="rgba(56,225,214,.3)"/><path d="M10 62 L30 62 L37 28 L47 80 L55 48 L63 62 L90 62" fill="none" stroke="#38e1d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      PSZN<span class="tld">.dev</span>
+    </a>
+    <nav class="navlinks" aria-label="Primary">
+      <a href="#engine">Engine</a>
+      <a href="#identity">Three-C</a>
+      <a href="#convergence">Convergence</a>
+      <a href="#local">Local AI</a>
+      <a href="#status">Status</a>
+    </nav>
+    <a class="navgh" href="https://github.com/island-dev-crew/garnet" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <span class="tagchip"><span class="pulse"></span>Pure Signal · Zero Noise</span>
+      <h1><span class="sig">Signal</span> <span class="noise">from noise.</span><br>Truth before action.</h1>
+      <p class="expand"><b>P·S·Z·N</b> — the verification, consent &amp; evidence engine.</p>
+      <p class="lede">PSZN routes a request, scores its truth across independent models, gates it behind human consent, and emits a tamper-evident record — <b>before anything runs</b>. The scoring core is <b>model-free</b>, so it works over the models you can actually own and run on-prem.</p>
+      <div class="heroctas">
+        <a class="btn primary" href="#engine">Read the engine spec →</a>
+        <a class="btn" href="#convergence">The convergence</a>
+      </div>
+      <div class="metastrip">
+        <span>ENGINE · <b>model-free consensus</b></span>
+        <span>IDENTITY · <b>Context / Consent / Credibility</b></span>
+        <span>DEPLOY · <b>governed &amp; air-gapped</b></span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hr">
+
+  <section id="thesis">
+    <div class="wrap">
+      <span class="eyebrow reveal">The thesis</span>
+      <h2 class="reveal">Frontier models made most governance free.<br>Two layers they structurally won't build remain.</h2>
+      <p class="sec-lede reveal">Sandboxing, approval prompts, and agent-on-agent review now ship inside every major model. A trust layer that <em>overrules</em> the model, and stays neutral across vendors, is not something a model vendor is incentivized to build. That is the ground PSZN stands on.</p>
+      <div class="thesis">
+        <div class="tcard hero-card reveal">
+          <div class="k">The unclaimed ground</div>
+          <h3>Deterministic verification with evidence, before approval — and a portable evidence ledger binding "done" to proof.</h3>
+          <p>No model vendor will make verification external, deterministic, and cross-vendor: it reduces the perceived value of their own model and asks them to audit competitors. That gap is durable.</p>
+        </div>
+        <div class="tcard reveal">
+          <div class="k">Model-free by construction</div>
+          <h3>The scoring core calls no model</h3>
+          <p>Claim extraction, clustering, consensus, and divergence are pure algorithm. The engine is indifferent to whether answers came from a frontier API or a local open-weight model — which is what makes on-prem verification real.</p>
+        </div>
+        <div class="tcard reveal">
+          <div class="k">Nothing on trust alone</div>
+          <h3>Verify → consent → prove</h3>
+          <p>Every consequential action is scored, gated behind an out-of-band human or delegated sign-off, and written to a record that the author cannot forge. Fail closed, always.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="engine">
+    <div class="wrap">
+      <span class="eyebrow reveal">The engine</span>
+      <h2 class="reveal"><span class="num">01</span>PSZN — a model-free consensus &amp; divergence engine</h2>
+      <p class="sec-lede reveal">PSZN polls independent models in isolation, decomposes their answers into atomic claims, clusters agreement across models, and scores signal against divergence. Every stage after generation is deterministic — no model sits in judgment of another.</p>
+
+      <div class="pipe">
+        <div class="phase reveal"><div class="pn">PHASE 1</div><span class="tag">isolate</span><h4>Parallel polling</h4><p>Query N models concurrently. Prompts are sanitized so no model can reference or anticipate the others — independence is enforced, not assumed.</p></div>
+        <div class="phase reveal"><div class="pn">PHASE 2</div><span class="tag">decompose</span><h4>Claim extraction</h4><p>Each response is split into atomic claims and classified by type (fact / recommendation / opinion / prediction / warning) and asserted confidence.</p></div>
+        <div class="phase reveal"><div class="pn">PHASE 3</div><span class="tag">cluster</span><h4>Cross-model clustering</h4><p>Claims from different models are agglomeratively clustered by similarity (lexical by default, embeddings optional) to find where independent models agree.</p></div>
+        <div class="phase reveal"><div class="pn">PHASE 4</div><span class="tag">score</span><h4>Consensus &amp; divergence</h4><p>Consensus strength, overall confidence, and a signal-vs-noise ratio are computed; divergences and single-model novel insights are surfaced, not hidden.</p></div>
+      </div>
+
+      <div class="callout reveal"><b>Why it holds under an air gap:</b> a single local model can't cross-check itself — a judge that shares weights with the generator inherits its blind spots and prefers its own answers. PSZN's verdict comes from <b>independent models and deterministic math</b>, not a model grading a model. That property is exactly what a one-model-family, offline deployment needs.</div>
+
+      <h3 style="font-size:1.15rem;margin:32px 0 6px;letter-spacing:-.01em">The Forge Score</h3>
+      <p class="body reveal">Consensus feeds a composite <b>Forge Score</b> — an evidence-weighted score that must clear a threshold before an action is permitted. It decomposes, so any score can be traced back to the evidence that produced it.</p>
+      <div class="formula reveal"><span class="c"># composite of weighted, inspectable dimensions</span><br>ForgeScore = <span class="em">Σ</span>( dimension<sub>i</sub> × weight<sub>i</sub> ) × rigor(tier)</div>
+      <div class="dims reveal">
+        <div class="dim"><span class="w">Consensus alignment</span><span class="n">agreement across independent models</span></div>
+        <div class="dim"><span class="w">Source quality</span><span class="n">strength of cited evidence</span></div>
+        <div class="dim"><span class="w">Domain accuracy</span><span class="n">fit to the routed domain</span></div>
+        <div class="dim"><span class="w">Reasoning legibility</span><span class="n">traceable, inspectable steps</span></div>
+        <div class="dim"><span class="w">Robustness</span><span class="n">stability under perturbation</span></div>
+        <div class="dim"><span class="w">Temporal stability</span><span class="n">consistency over time / re-runs</span></div>
+      </div>
+      <p class="note reveal" style="margin-top:20px"><b>Routing.</b> Before scoring, a request is routed against a locked domain taxonomy by term relevance. Unroutable input <b>fails closed</b> to a review-required fallback rather than guessing — the gate defaults shut.</p>
+      <p class="note reveal" style="margin-top:14px"><b>Temporal Consensus Drift.</b> When consensus decays across re-runs — an early signature of a hallucination cascade — PSZN raises a drift alert. This is emitted as a standard risk signal (OpenID <a href="https://openid.net/wg/sharedsignals/" rel="noopener">Shared Signals / CAEP</a>), so existing continuous-authentication infrastructure can act on it.</p>
+    </div>
+  </section>
+
+  <section id="identity">
+    <div class="wrap">
+      <span class="eyebrow reveal">The identity layer</span>
+      <h2 class="reveal"><span class="num">02</span>Three-C — Context, Consent, Credibility</h2>
+      <p class="sec-lede reveal">Authenticating a login is solved. Authenticating <em>what an autonomous agent is allowed to do, on whose authority, and whether its output can be trusted</em> is not. Three-C answers the three questions every agent action raises — each backed by a verifiable credential.</p>
+      <div class="ccc">
+        <div class="cc reveal">
+          <div class="cl">C-1</div>
+          <h3>Context</h3>
+          <p class="q">Who is this agent working for?</p>
+          <p>A cryptographically verifiable delegation chain from a human principal to the agent and any sub-agents — capabilities declared, scope bounded. Authority by <em>possession</em> of a credential, not by a shared secret.</p>
+          <div class="map"><b>Backed by:</b> W3C Verifiable Credentials · Garnet <code>@caps</code> + <code>seal</code></div>
+        </div>
+        <div class="cc consent reveal">
+          <div class="cl">C-2</div>
+          <h3>Consent</h3>
+          <p class="q">What, exactly, is authorized — right now?</p>
+          <p>Out-of-band, per-action human (or delegated) sign-off for consequential moves: publish a high-score output, override a drift alert, export a ledger. Signed on a device the browser can't reach, so a synthetic voice or hijacked session can't forge it.</p>
+          <div class="map"><b>Backed by:</b> Cryptographic Consent · out-of-band signing · CPS anti-relay</div>
+        </div>
+        <div class="cc cred reveal">
+          <div class="cl">C-3</div>
+          <h3>Credibility</h3>
+          <p class="q">Can the output be traced to a verifiable source?</p>
+          <p>Every deliverable carries its evidence: the Forge Score, the models polled, the claims and their divergences, hashes of inputs and tool-calls — anchored to an append-only transparency log the author cannot rewrite.</p>
+          <div class="map"><b>Backed by:</b> PSZN Forge Score · evidence bundle · transparency log</div>
+        </div>
+      </div>
+      <div class="callout warn reveal" style="margin-top:26px"><b>Honest scope.</b> A signature proves <b>who signed and that bytes are intact</b> — never that content depicts reality. Three-C is built for <b>accountability</b>, not deepfake detection: a persistent identity that signs a falsehood can be permanently and verifiably burned. We don't fight the analog hole; we make lying attributable.</div>
+      <p class="note reveal" style="margin-top:20px"><b>Root of trust, two modes.</b> Governed / enterprise deployments chain identity from existing credentials (PIV/CAC, enterprise SSO) — you inherit the hard enrollment problem instead of re-solving it. Sovereign deployments derive one portable identity with offline rescue-code recovery and verifiable re-keying, owned outright — no vendor cloud can lock you out.</p>
+    </div>
+  </section>
+
+  <section class="band" id="convergence">
+    <div class="wrap">
+      <span class="eyebrow reveal">The convergence</span>
+      <h2 class="reveal"><span class="num">03</span>One layer, three faces</h2>
+      <p class="sec-lede reveal">PSZN doesn't stand alone. It's the truth-scoring face of a single "no authority without evidence" layer — sharing an evidence model with a capability-typed language and a human-consent protocol. Each maps to one of the three C's.</p>
+      <div class="tblwrap reveal">
+        <table>
+          <thead><tr><th>Component</th><th>Answers</th><th>Provides</th><th>Enforced by</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="lyr">PSZN</span><span class="sub">this engine</span></td>
+              <td class="muted">Credibility</td>
+              <td class="muted">Model-free truth scoring, consensus, divergence, Forge Score, evidence ledger</td>
+              <td class="muted">Deterministic math over independent models</td>
+            </tr>
+            <tr>
+              <td><span class="lyr">Garnet</span><span class="sub">the language</span></td>
+              <td class="muted">Context</td>
+              <td class="muted">Capability contracts (<code>@caps</code>), signed provenance &amp; AI-authorship (<code>seal</code>), transparency log</td>
+              <td class="muted">Compiler — checked, not asserted</td>
+            </tr>
+            <tr>
+              <td><span class="lyr">Cryptographic Consent</span><span class="sub">the protocol</span></td>
+              <td class="muted">Consent</td>
+              <td class="muted">Out-of-band per-action human / delegated sign-off; provably human-directed action</td>
+              <td class="muted">Off-device keys, anti-relay session binding</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="body reveal" style="margin-top:24px">Together they replace <em>authority by identity</em> with <b>authority by evidence</b>: a request is only acted on when it is scored (PSZN), scoped (Garnet), and consented (the protocol) — and the proof of all three travels with the result. Built on open rails — W3C VCs, OpenID Shared Signals, content-provenance standards — not a proprietary stack, because a neutral layer is the one an incumbent won't ship.</p>
+    </div>
+  </section>
+
+  <section id="local">
+    <div class="wrap">
+      <span class="eyebrow reveal">Governed &amp; local AI</span>
+      <h2 class="reveal"><span class="num">04</span>Frontier-adequate on the models you can run</h2>
+      <p class="sec-lede reveal">In regulated and air-gapped environments, controlled data legally cannot touch a frontier cloud model. The binding question isn't access — it's whether a local open-weight model, wrapped in verification, is good enough. Honestly: on the right task classes, yes.</p>
+      <div class="split">
+        <div class="yes reveal">
+          <h4>Where verification closes the gap</h4>
+          <ul>
+            <li>Quantitative &amp; structured analysis, extraction, classification</li>
+            <li>Bounded coding where executable tests are the verifier — the one oracle that can't be talked into a wrong answer</li>
+            <li>Evidence-gated retrieval &amp; intelligence summarization, where every claim must cite a source</li>
+            <li>Anything with a cheap, deterministic check: verification is easier than generation, and best-of-N over an independent verifier lifts a small model past its base rate</li>
+          </ul>
+        </div>
+        <div class="no reveal">
+          <h4>Where it can't — and we say so</h4>
+          <ul>
+            <li>Long-horizon autonomous work: a capability gap, not a sampling-variance one. Sampling a model that can't do the task yields nothing</li>
+            <li>Open-ended judgment &amp; writing: verification is as hard as generation, and a same-family judge is biased toward itself</li>
+            <li>Missing modalities: no scaffold adds a capability the base model lacks</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout reveal" style="margin-top:24px"><b>Audit-superior by default.</b> Even where a local model merely matches a frontier one on quality, PSZN hands you something the frontier API doesn't: the candidates it considered, the verifier's scores, the evidence links, and a signed record. For accreditation, that provenance <em>is</em> the product.</div>
+    </div>
+  </section>
+
+  <section class="band" id="status">
+    <div class="wrap">
+      <span class="eyebrow reveal">Calibrated honesty</span>
+      <h2 class="reveal"><span class="num">05</span>What's real, what's specified, what's planned</h2>
+      <p class="sec-lede reveal">This is a trust engine. Overstating it would be self-defeating, so here is the honest ledger. <span class="st impl" style="vertical-align:middle">Implemented</span> runs today; <span class="st spec" style="vertical-align:middle">Specified</span> is designed and documented; <span class="st plan" style="vertical-align:middle">Planned</span> is next.</p>
+      <div class="ledger">
+        <div class="row reveal"><div class="rt">PSZN consensus &amp; divergence engine<span class="rs">4-phase, model-free · TypeScript, in RLA Forge</span></div><span class="st impl">Implemented</span></div>
+        <div class="row reveal"><div class="rt">Domain routing &amp; fail-closed fallback<span class="rs">term-relevance over a locked taxonomy</span></div><span class="st impl">Implemented</span></div>
+        <div class="row reveal"><div class="rt">Garnet capability contracts &amp; sealed provenance<span class="rs"><code>@caps</code>, <code>seal</code>, transparency log · Garnet language</span></div><span class="st impl">Implemented</span></div>
+        <div class="row reveal"><div class="rt">Forge Score composite<span class="rs">weighted dimensions; scoring layer being hardened to deterministic evidence checks</span></div><span class="st spec">Specified</span></div>
+        <div class="row reveal"><div class="rt">Three-C identity &amp; Cryptographic Consent<span class="rs">Context / Consent / Credibility · out-of-band signing, CPS anti-relay</span></div><span class="st spec">Specified</span></div>
+        <div class="row reveal"><div class="rt">Portable evidence bundle + transparency log<span class="rs">signed {identity · delegation · models · claims · hashes}</span></div><span class="st plan">Planned</span></div>
+        <div class="row reveal"><div class="rt">Local-model verification harness<span class="rs">verifier-gated best-of-N over on-prem open weights</span></div><span class="st plan">Planned</span></div>
+      </div>
+      <p class="note reveal" style="margin-top:24px"><b>License &amp; IP.</b> PSZN is published as an <b>open specification</b> — documented to be read, implemented, and interoperated with, rather than kept as a black box. © 2026 Island Dev Crew. A neutral, legible standard is the one worth adopting.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="fb">
+        <div class="fl">PSZN · Pure Signal, Zero Noise</div>
+        The verification, consent &amp; evidence engine for governed and local AI. The consensus-engine core of the RLA Forge / NeuralForge / Garnet stack.
+      </div>
+      <div class="footcols">
+        <div class="footcol">
+          <h5>The stack</h5>
+          <a href="https://github.com/island-dev-crew/garnet" rel="noopener">Garnet — the language ↗</a>
+          <a href="https://github.com/Navigata1/NeuralForge.FM" rel="noopener">NeuralForge — the workspace ↗</a>
+          <a href="#engine">PSZN — the engine</a>
+        </div>
+        <div class="footcol">
+          <h5>Spec</h5>
+          <a href="#engine">The engine</a>
+          <a href="#identity">Three-C identity</a>
+          <a href="#convergence">Convergence</a>
+          <a href="#status">Status ledger</a>
+        </div>
+      </div>
+    </div>
+    <div class="creed"><b>No authority without evidence.</b> A request is acted on only when it is scored, scoped, and consented — and the proof travels with the result.</div>
+  </div>
+</footer>
+
+<script>
+  // Signal-from-noise: a waveform that resolves from noise into a clean pulse.
+  (function(){
+    const c = document.getElementById('wave');
+    if (!c || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = c.getContext('2d');
+    let w, h, dpr, t = 0;
+    function size(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = c.clientWidth; h = c.clientHeight;
+      c.width = w * dpr; c.height = h * dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    size(); window.addEventListener('resize', size);
+    // deterministic pseudo-noise (no Math.random dependency on frame identity)
+    function noise(x){ return Math.sin(x*12.9898)*43758.5453 % 1; }
+    function frame(){
+      ctx.clearRect(0,0,w,h);
+      const mid = h*0.52, N = 3;
+      for (let s=0;s<N;s++){
+        ctx.beginPath();
+        const alpha = 0.10 + s*0.06;
+        ctx.strokeStyle = 'rgba(56,225,214,'+alpha+')';
+        ctx.lineWidth = 1 + s*0.5;
+        for (let x=0;x<=w;x+=4){
+          // signal concentrated center, noise at the edges — a pulse emerging from static
+          const center = 1 - Math.min(1, Math.abs(x - w/2)/(w*0.42));
+          const pulse = Math.exp(-Math.pow((x-w/2)/ (60+s*18), 2)) * (34+s*10) * Math.sin(t*0.05 + s);
+          const sig = Math.sin((x*0.02) - t*0.03 + s) * (10+center*18) * center;
+          const ns  = (noise(x*0.5 + s*10 + Math.floor(t*0.2)) - 0.5) * 34 * (1-center);
+          const y = mid + pulse + sig + ns;
+          x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      }
+      t += 1;
+      requestAnimationFrame(frame);
+    }
+    frame();
+  })();
+
+  // Reveal on scroll — deterministic, no observer dependency for below-fold safety.
+  (function(){
+    const els = Array.from(document.querySelectorAll('.reveal'));
+    function reveal(){
+      const vh = window.innerHeight || 800;
+      for (const el of els){
+        if (el.classList.contains('in')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top < vh*0.92 && r.bottom > 0) el.classList.add('in');
+      }
+    }
+    document.addEventListener('scroll', reveal, {passive:true});
+    window.addEventListener('resize', reveal, {passive:true});
+    window.addEventListener('load', reveal);
+    reveal();
+    setTimeout(()=>{ for (const el of els) el.classList.add('in'); }, 1400);
+  })();
+</script>
+</body>
+</html>
